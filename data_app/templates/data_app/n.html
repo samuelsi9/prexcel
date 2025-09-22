@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PréExcel Dashboard</title>
+<style>
+/* ===== Base ===== */
+* { box-sizing: border-box; margin:0; padding:0; }
+body { font-family:'Segoe UI', sans-serif; background:#f4f6f8; color:#333; }
+a { text-decoration:none; }
+
+/* ===== Header ===== */
+header {
+    position: fixed;
+    top:0; left:0; width:100%;
+    background:#1f3b4d; color:#fff;
+    padding:15px 30px;
+    display:flex; justify-content:space-between; align-items:center;
+    box-shadow:0 3px 10px rgba(0,0,0,0.15); z-index:1000;
+}
+header h1 { font-size:22px; font-weight:700; letter-spacing:0.5px; }
+
+/* Hamburger Menu */
+.menu-toggle { display:none; flex-direction:column; gap:4px; cursor:pointer; }
+.menu-toggle div { width:28px; height:3px; background:#fff; border-radius:2px; }
+
+/* Nav Menu */
+#nav-menu {
+    display:flex; gap:20px;
+}
+#nav-menu a {
+    color:#fff; font-weight:600; font-size:16px; padding:6px 10px;
+    border-radius:6px; transition:0.3s;
+}
+#nav-menu a:hover { background:#76c7c0; color:#1f3b4d; }
+
+/* ===== Container ===== */
+.container {
+    max-width:1000px; margin:100px auto 40px; padding:25px 30px;
+    background:#fff; border-radius:12px; box-shadow:0 6px 20px rgba(0,0,0,0.08);
+}
+
+/* ===== Formulaire ajout ===== */
+form.add-form {
+    display:grid; grid-template-columns:180px 1fr; gap:15px; align-items:center; margin-bottom:20px;
+}
+form.add-form label { text-align:right; font-weight:600; color:#1f3b4d; font-size:14px; }
+form.add-form input { padding:10px 12px; border:1px solid #ccc; border-radius:8px; font-size:14px; }
+form.add-form input:focus { border-color:#76c7c0; outline:none; }
+form.add-form button {
+    grid-column:1 / span 2;
+    justify-self:center;
+    padding:10px 25px;
+    background:#1f3b4d; color:#fff; border:none; border-radius:8px;
+    font-weight:700; cursor:pointer; transition:0.3s;
+}
+form.add-form button:hover { background:#162933; transform:translateY(-2px); }
+
+/* ===== Barre de recherche ===== */
+.search-form {
+    display:flex; flex-wrap:wrap; gap:15px; justify-content:center; align-items:center;
+    margin-bottom:25px; padding:15px; background:#f1f5f8; border-radius:15px;
+    box-shadow:0 6px 15px rgba(0,0,0,0.08);
+}
+.search-form input {
+    padding:12px 16px; border:1px solid #ccc; border-radius:10px;
+    font-size:14px; flex:1; min-width:150px;
+}
+.search-form button {
+    padding:12px 25px; background:#1f3b4d; color:#fff; border:none; border-radius:10px;
+    font-weight:600; cursor:pointer; transition:0.3s;
+}
+.search-form button:hover { background:#162933; }
+
+/* ===== Bouton Export Excel ===== */
+.export-btn {
+    display:inline-block; margin-bottom:20px; padding:10px 25px;
+    background:#1f3b4d; color:#fff; border:none; border-radius:8px;
+    font-weight:600; text-align:center; transition:0.3s;
+}
+.export-btn:hover { background:#162933; transform:translateY(-2px); }
+
+/* ===== Tableau ===== */
+table { width:100%; border-collapse:collapse; margin-bottom:30px; border-radius:10px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.05); }
+th, td { padding:12px 10px; text-align:center; font-size:14px; }
+th { background:#1f3b4d; color:white; font-weight:600; }
+tr:nth-child(even) { background:#f8fafc; }
+tr:hover { background:#e0f4f7; }
+
+/* ===== Titres ===== */
+h2 { margin-top:30px; margin-bottom:15px; color:#1f3b4d; font-size:18px; }
+
+/* ===== Footer ===== */
+footer { text-align:center; padding:15px 0; background:#1f3b4d; color:white; border-top:1px solid #162933; font-size:13px; }
+
+/* ===== Responsive ===== */
+@media(max-width:1024px){
+    form.add-form{ grid-template-columns:1fr; }
+    form.add-form label, form.add-form input, form.add-form button{ width:100%; text-align:left; }
+    .search-form{ flex-direction:column; }
+    #nav-menu{ flex-direction:column; gap:15px; margin-top:15px; }
+}
+@media(max-width:768px){
+    .menu-toggle{ display:flex; }
+    #nav-menu{ display:none; flex-direction:column; position:absolute; top:60px; left:0; width:100%; background:#1f3b4d; padding:15px; }
+    #nav-menu.show{ display:flex; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>PréExcel Dashboard</h1>
+    <div class="menu-toggle" onclick="toggleMenu()">
+        <div></div><div></div><div></div>
+    </div>
+    <nav id="nav-menu">
+        <a href="#">Accueil</a>
+        <a href="#">Dashboard</a>
+        <a href="#">Exporter</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <!-- Formulaire ajout -->
+    <form class="add-form" method="post">
+        {% csrf_token %}
+        <label>Numéro du groupe :</label>
+        <input type="number" name="group_key" required value="{{ group_key }}">
+        <label>Numéro de data :</label>
+        <input type="number" name="data_key" required value="{{ data_key }}">
+        <label>Valeur 1 :</label>
+        <input type="number" name="valeur1" required>
+        <label>Valeur 2 :</label>
+        <input type="number" name="valeur2" required>
+        <button type="submit">Enregistrer</button>
+    </form>
+
+    <!-- Barre de recherche -->
+    <form class="search-form" method="get">
+        <input type="number" name="group_key" placeholder="Numéro du groupe" value="{{ group_key }}">
+        <input type="number" name="data_key" placeholder="Numéro de data" value="{{ data_key }}">
+        <button type="submit">🔍 Rechercher</button>
+    </form>
+
+    <!-- Bouton Export Excel -->
+    <a href="{% url 'export_excel' %}" class="export-btn">📥 Exporter en Excel</a>
+
+    <hr>
+
+    <!-- Tableau des données filtrées -->
+    {% for keys, rows in grouped_data.items %}
+        {% with gk=keys.0 dk=keys.1 %}
+            <h2>Groupe {{ gk }} | Data {{ dk }}</h2>
+        {% endwith %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Heure</th>
+                    <th>Valeur 1</th>
+                    <th>Valeur 2</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in rows %}
+                <tr>
+                    <td>{{ d.created_at|date:"Y-m-d" }}</td>
+                    <td>{{ d.created_at|time:"H:i:s" }}</td>
+                    <td>{{ d.valeur1 }}</td>
+                    <td>{{ d.valeur2 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% empty %}
+        <p>Aucune donnée trouvée pour ces filtres.</p>
+    {% endfor %}
+
+</div>
+
+<footer>
+    &copy; 2025 PréExcel Made by Si9. Tous droits réservés.
+</footer>
+
+<script>
+function toggleMenu(){
+    document.getElementById("nav-menu").classList.toggle("show");
+}
+</script>
+
+</body>
+</html>
